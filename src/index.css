@@ -1,37 +1,50 @@
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
 
 @theme {
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
-  --font-display: 'Syne', 'Plus Jakarta Sans', sans-serif;
-  
-  --color-sand: #F8F7F3;
-  --color-paper: #F2EFE9;
-  --color-ink: #121212;
-  --color-ink-muted: #5A5A58;
-  --color-accent-blue: #2563EB;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-display: 'Fredoka', 'Plus Jakarta Sans', system-ui, sans-serif;
+
+  --color-cream: #FFFBF2;
+  --color-paper: #FFFFFF;
+  --color-ink: #1A1917;
+  --color-ink-muted: #5C5852;
+  --color-tangerine: #FF5C35;
+  --color-cobalt: #2E5BFF;
+  --color-lime: #B8F255;
+  --color-butter: #FFE066;
+  --color-lavender: #D8C7FF;
+  --color-pink: #FFD1DC;
+  --color-sky: #BDE0FE;
 }
 
 @layer utilities {
-  .text-stroke-dark {
-    -webkit-text-stroke: 2px #121212;
-    color: transparent;
+  .sticker-shadow {
+    box-shadow: 4px 4px 0px #1A1917;
   }
-  .text-stroke-white {
-    -webkit-text-stroke: 2px #FFFFFF;
-    color: transparent;
+  .sticker-shadow-lg {
+    box-shadow: 7px 7px 0px #1A1917;
   }
-  .text-stroke-blue {
-    -webkit-text-stroke: 2px #2563EB;
-    color: transparent;
+  .sticker-shadow-sm {
+    box-shadow: 2px 2px 0px #1A1917;
+  }
+  .sticker-border {
+    border: 2.5px solid #1A1917;
   }
 }
 
-/* Custom smooth scroll and cursor behavior */
+html {
+  scroll-behavior: smooth;
+}
+
 html, body {
-  background-color: #F8F7F3;
-  color: #121212;
+  background-color: #FFFBF2;
+  background-image: radial-gradient(#E5DEC9 1.5px, transparent 1.5px);
+  background-size: 26px 26px;
+  color: #1A1917;
   font-family: var(--font-sans);
+  overflow-x: hidden;
 }
 
 @media (pointer: fine) {
@@ -62,10 +75,10 @@ html, body {
   animation-play-state: paused;
 }
 
-/* Scanline effect for video and terminal */
+/* Scanline effect for forensic video monitor */
 .scanlines {
   background: linear-gradient(
-    rgba(18, 16, 16, 0) 50%, 
+    rgba(18, 16, 16, 0) 50%,
     rgba(0, 0, 0, 0.25) 50%
   ), linear-gradient(
     90deg,
@@ -74,4 +87,13 @@ html, body {
     rgba(0, 0, 255, 0.03)
   );
   background-size: 100% 3px, 6px 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-ticker {
+    animation: none;
+  }
 }

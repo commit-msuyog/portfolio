@@ -1,12 +1,11 @@
 import React, { useState } from 'react';
+import { MotionConfig } from 'motion/react';
 import Header from './components/Header';
-import MetaSubheader from './components/MetaSubheader';
 import Hero from './components/Hero';
 import SectionIntent from './components/SectionIntent';
 import SectionWorks from './components/SectionWorks';
 import SectionOpenSource from './components/SectionOpenSource';
 import SectionToolkit from './components/SectionToolkit';
-import SectionActivity from './components/SectionActivity';
 import Footer from './components/Footer';
 import CustomCursor from './components/CustomCursor';
 import TerminalModal from './components/TerminalModal';
@@ -30,83 +29,80 @@ export default function App() {
   };
 
   return (
-    
-    <div className="min-h-screen bg-[#F8F7F3] text-[#121212] selection:bg-[#2563EB] selection:text-white relative">
-      {/* unseen.co inspired dynamic fluid cursor */}
-      <Preloader />
-      <CustomCursor />
-      <ButterflyTrail />
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen text-[#1A1917] selection:bg-[#FFE066] selection:text-[#1A1917] relative pb-24 md:pb-0">
+        <Preloader />
+        <CustomCursor />
+        <ButterflyTrail />
 
-      {/* Top Header Bar */}
-      <Header onOpenTerminal={() => setIsTerminalOpen(true)} />
+        {/* Concise Header */}
+        <Header
+          onOpenTerminal={() => setIsTerminalOpen(true)}
+          onOpenArchive={() => setIsArchiveOpen(true)}
+        />
 
-      {/* Meta Subheader Ribbon */}
-      <MetaSubheader onOpenArchive={() => setIsArchiveOpen(true)} />
+        {/* Hero Section */}
+        <Hero onOpenTerminal={() => setIsTerminalOpen(true)} />
 
-      {/* Hero Section with Brutalist SUYOG VerMa Typography */}
-      <Hero onOpenTerminal={() => setIsTerminalOpen(true)} />
+        {/* Section 01: Who I Am */}
+        <div id="intent">
+          <SectionIntent />
+        </div>
 
-      {/* Section 01: Engineering Intent & Philosophy */}
-      <div id="intent">
-        <SectionIntent />
+        {/* Section 02: Selected Projects (2x2 Grid) */}
+        <SectionWorks
+          onSelectProject={(project) => {
+            setSelectedProject(project);
+            setSelectedOssItem(null);
+          }}
+        />
+
+        {/* Section 03: Verified Open Source PRs */}
+        <SectionOpenSource
+          onInspectItem={(item) => {
+            setSelectedOssItem(item);
+            setSelectedProject(null);
+          }}
+        />
+
+        {/* Section 04: My Toolkit */}
+        <SectionToolkit />
+
+        {/* Footer */}
+        <Footer onOpenTerminal={() => setIsTerminalOpen(true)} />
+
+        {/* Talk to My AI Modal */}
+        <TerminalModal
+          isOpen={isTerminalOpen}
+          onClose={() => setIsTerminalOpen(false)}
+        />
+
+        {/* Detailed Case Study Modal */}
+        <ProjectDetailModal
+          project={selectedProject}
+          ossItem={selectedOssItem}
+          onClose={() => {
+            setSelectedProject(null);
+            setSelectedOssItem(null);
+          }}
+          onOpenTerminal={() => {
+            setSelectedProject(null);
+            setSelectedOssItem(null);
+            setIsTerminalOpen(true);
+          }}
+        />
+
+        {/* Index Directory Modal */}
+        <IndexArchiveModal
+          isOpen={isArchiveOpen}
+          onClose={() => setIsArchiveOpen(false)}
+          onSelectAnchor={handleSelectAnchor}
+          onOpenTerminal={() => {
+            setIsArchiveOpen(false);
+            setIsTerminalOpen(true);
+          }}
+        />
       </div>
-
-      {/* Section 02: Experiments & Systems (Premier, Investigation Support, CredInsight) */}
-      <SectionWorks
-        onSelectProject={(project) => {
-          setSelectedProject(project);
-          setSelectedOssItem(null);
-        }}
-      />
-
-      {/* Section 03: Open Source Stewardship (nlohmann/json & Soup) */}
-      <SectionOpenSource
-        onInspectItem={(item) => {
-          setSelectedOssItem(item);
-          setSelectedProject(null);
-        }}
-      />
-
-      {/* Section 04: Engineering Toolkit */}
-      <SectionToolkit />
-
-      {/* Section 05: Verified Academic Proof */}
-      <SectionActivity />
-
-      {/* Footer & Initiate Collaboration */}
-      <Footer onOpenTerminal={() => setIsTerminalOpen(true)} />
-
-      {/* Interactive AI Terminal Modal */}
-      <TerminalModal
-        isOpen={isTerminalOpen}
-        onClose={() => setIsTerminalOpen(false)}
-      />
-
-      {/* Detailed Project & Open Source Case Study Modal */}
-      <ProjectDetailModal
-        project={selectedProject}
-        ossItem={selectedOssItem}
-        onClose={() => {
-          setSelectedProject(null);
-          setSelectedOssItem(null);
-        }}
-        onOpenTerminal={() => {
-          setSelectedProject(null);
-          setSelectedOssItem(null);
-          setIsTerminalOpen(true);
-        }}
-      />
-
-      {/* Index Archive Drawer / Directory Modal */}
-      <IndexArchiveModal
-        isOpen={isArchiveOpen}
-        onClose={() => setIsArchiveOpen(false)}
-        onSelectAnchor={handleSelectAnchor}
-        onOpenTerminal={() => {
-          setIsArchiveOpen(false);
-          setIsTerminalOpen(true);
-        }}
-      />
-    </div>
+    </MotionConfig>
   );
 }

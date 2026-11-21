@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { ArrowUpRight, Check, Copy, GitPullRequest, GitCommit } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, GitPullRequest } from 'lucide-react';
+import { motion } from 'motion/react';
 import { OpenSourceItem } from '../types';
 
 interface SectionOpenSourceProps {
@@ -12,218 +13,229 @@ export default function SectionOpenSource({ onInspectItem }: SectionOpenSourcePr
   const ossItems: Record<string, OpenSourceItem> = {
     nlohmann: {
       id: 'nlohmann',
-      type: 'MERGED PULL REQUEST',
-      tag: 'C++11 / C++20',
+      type: 'MERGED PR #5782',
+      tag: 'C++ / MSVC INTRINSICS',
       repo: 'nlohmann/json',
-      stars: '40,000+',
+      stars: 'Issue #5780',
       subtitle: 'JSON for Modern C++',
       description:
-        'Contributed to the defacto JSON standard library for modern C++. Diagnosed corner cases in serialization buffers, benchmarked test suites across MSVC/Clang compilers, and validated type-safe memory handling in edge parsing.',
-      codeSnippet: `git diff ccmtd -b fix/parser-edge
-- if (state == lexer_state::error) throw parse_error::create(101);
-+ if (JSON_UNLIKELY(state == lexer_state::error)) {
-+   return handle_lexer_recovery(pos, last_valid_token);
-+ }`,
+        'Implemented MSVC intrinsics for 64×64-bit multiplication in detail::full_multiplication() (include/nlohmann/detail/bit_ops.hpp), adding x64 (_umul128) and ARM64 (__umulh) branches with unit tests covering 0, 1, UINT64_MAX, and 2^32 boundaries.',
+      codeSnippet: `// include/nlohmann/detail/bit_ops.hpp (#5782)
+#elif defined(_MSC_VER) && (defined(_M_X64) || defined(_M_ARM64))
+  // Use _umul128 on x64 and __umulh on ARM64
+  // instead of four 32-bit partial products`,
       metadata: {
         label1: 'PR STATUS',
-        value1: 'Merged & Tested on 12 Compiler Configurations',
-        label2: 'IMPACT',
-        value2: 'Eliminated invalid pointer dereference on truncated streams',
+        value1: 'Merged into Release 3.13.0 milestone',
+        label2: 'SCOPE',
+        value2: 'MSVC x64/ARM64 intrinsics + unit test coverage',
       },
-      linkText: 'Inspect Upstream Repo',
+      linkText: 'View Issue #5780 on GitHub',
     },
     soup: {
       id: 'soup',
-      type: 'CORE IMPROVEMENTS',
-      tag: 'C++ NETWORKING / UTILS',
-      repo: 'SOUP',
-      stars: 'Systems Framework',
-      subtitle: 'Standalone C++ Systems Toolkit',
+      type: 'MERGED PR #1604',
+      tag: 'PYTHON / ML CLI',
+      repo: 'MakazhanAlpamys/Soup',
+      stars: 'Issue #1598',
+      subtitle: 'Soup CLI — LLM Training & Data Tooling',
       description:
-        'Active engineering contributions on Soup, a lightweight standalone C++ library providing networking, crypto, hardware telemetry, and string algorithms with zero external dependencies. Addressed build discrepancies and modular headers.',
-      codeSnippet: `// Soup custom pool allocator with deterministic zero-fragmentation
-template <typename T>
-struct deterministic_pool {
-  static constexpr size_t BLOCK_CAP = 4096;
-  void* allocate_unaligned(size_t sz) noexcept {
-    return chunk_allocator::acquire_raw(sz);
-  }
-};`,
+        'Fixed `soup data inspect` so relative image paths are resolved against the dataset file directory (or `--image-dir`) via the shared `_resolve_media_entries()` helper—matching training behavior instead of checking relative to the current working directory.',
+      codeSnippet: `# commands/data.py (#1604)
+# Resolve relative image paths against data file parent / --image-dir
+# using shared _resolve_media_entries(rows, key, media_dir)`,
       metadata: {
-        label1: 'AREA',
-        value1: 'Socket Abstraction & Non-blocking I/O',
+        label1: 'PR STATUS',
+        value1: 'Merged (commit b4b10848, closes #1598)',
         label2: 'IMPACT',
-        value2: 'Deterministic Memory & Zero-Heap Buffers',
+        value2: 'Unified vision dataset path validation across inspect & train',
       },
-      linkText: 'Inspect Source Tree',
+      linkText: 'View Issue #1598 on GitHub',
     },
   };
 
   const handleCopy = (text: string) => {
-    navigator.clipboard.writeText(text);
+    navigator.clipboard?.writeText(text).catch(() => {});
     setCopiedDiff(true);
     setTimeout(() => setCopiedDiff(false), 2000);
   };
 
   return (
-    <section id="oss" className="w-full bg-[#0D0D0D] text-white py-16 sm:py-24 border-b border-[#222]">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <div className="mb-14 sm:mb-20 flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-white/10 pb-6">
+    <section id="oss" className="w-full border-b-2 border-[#1A1917] bg-[#E9FCD4]/55 py-16 sm:py-24">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.5 }}
+          className="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6"
+        >
           <div>
-            <div className="font-mono text-xs font-semibold text-cyan-400 tracking-wider uppercase mb-1">
-              [03 // OPEN SOURCE STEWARDSHIP]
+            <div className="font-mono text-xs font-bold text-[#2E5BFF] tracking-wider uppercase mb-1">
+              [03 // VERIFIED OPEN SOURCE]
             </div>
-            <h2 className="font-display text-4xl sm:text-5xl font-black uppercase text-white tracking-tight">
-              CONTRIBUTION
-              <br />
-              LOG & CORE
+            <h2 className="font-display text-3xl sm:text-5xl font-bold text-[#1A1917] tracking-tight">
+              Merged pull requests.
             </h2>
           </div>
 
-          <div className="max-w-md font-mono text-xs text-white/50 uppercase text-left md:text-right">
-            Direct contributions to foundational open-source repositories with millions of
-            downstream users worldwide.
-          </div>
-        </div>
+          <a
+            href="https://github.com/search?q=author:commit-msuyog+is:pr+is:merged+-user:commit-msuyog&type=pullrequests"
+            target="_blank"
+            rel="noreferrer"
+            data-cursor="GITHUB"
+            className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#1A1917] bg-white px-4 py-2 font-mono text-xs font-bold shadow-[3px_3px_0px_#1A1917] hover:bg-[#FFE066] transition-colors self-start md:self-auto"
+          >
+            <span>View All Merged PRs on GitHub</span>
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </a>
+        </motion.div>
 
-        {/* 2 Brutalist Dark Cards Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Card 1: nlohmann/json */}
-          <div className="border border-white/15 bg-[#141414] p-6 sm:p-8 flex flex-col justify-between hover:border-white/30 transition-colors">
+          {/* Card 1: nlohmann/json #5782 */}
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.5 }}
+            className="rounded-[24px] border-[2.5px] border-[#1A1917] bg-white p-6 sm:p-8 shadow-[5px_5px_0px_#1A1917] flex flex-col justify-between"
+          >
             <div>
-              {/* Header Badges */}
               <div className="flex items-center justify-between text-xs font-mono mb-4">
-                <div className="flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-emerald-400 inline-block" />
-                  <span className="font-bold text-white uppercase tracking-wider text-[11px]">
-                    MERGED PULL REQUEST
-                  </span>
-                </div>
-                <span className="text-white/40 uppercase font-mono text-[11px]">C++11 / C++20</span>
+                <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#1A1917] bg-[#B8F255] px-3 py-0.5 font-bold text-[#1A1917] text-[11px]">
+                  <GitPullRequest className="h-3.5 w-3.5" />
+                  MERGED PR #5782
+                </span>
+                <span className="rounded-lg border border-[#1A1917] bg-[#F3EFE4] px-2.5 py-0.5 font-bold text-[11px]">
+                  C++ / MSVC
+                </span>
               </div>
 
-              {/* Title & Stars */}
               <div className="flex items-baseline justify-between mb-3">
-                <h3 className="font-display text-2xl sm:text-3xl font-black tracking-tight text-white">
+                <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#1A1917]">
                   nlohmann/json
                 </h3>
-                <span className="font-mono text-xs text-amber-400 font-semibold">★ 40,000+</span>
+                <span className="font-mono text-xs rounded-full border border-[#1A1917] bg-[#FFE066] px-2.5 py-0.5 font-bold">
+                  Issue #5780
+                </span>
               </div>
 
-              <p className="font-sans text-xs sm:text-sm text-white/70 leading-relaxed mb-6">
-                Contributed to the defacto JSON standard library for modern C++. Diagnosed corner
-                cases in serialization buffers, benchmarked test suites across MSVC/Clang compilers,
-                and validated type-safe memory handling in edge parsing.
+              <p className="font-sans text-sm text-[#5C5852] leading-relaxed mb-6">
+                {ossItems.nlohmann.description}
               </p>
 
-              {/* Git Diff Code Block */}
-              <div className="relative mb-6 rounded-none border border-white/10 bg-[#080808] p-4 font-mono text-xs">
-                <div className="flex items-center justify-between text-[10px] text-white/40 border-b border-white/10 pb-2 mb-2">
-                  <div className="flex items-center gap-1.5">
-                    <GitPullRequest className="h-3 w-3 text-cyan-400" />
-                    <span>git diff ccmtd -b fix/parser-edge</span>
-                  </div>
+              <div className="relative mb-6 rounded-2xl border-2 border-[#1A1917] bg-[#1A1917] p-4 font-mono text-xs text-white overflow-x-auto">
+                <div className="flex items-center justify-between text-[10px] text-white/60 border-b border-white/15 pb-2 mb-2">
+                  <span>include/nlohmann/detail/bit_ops.hpp</span>
                   <button
                     onClick={() => handleCopy(ossItems.nlohmann.codeSnippet || '')}
                     data-cursor="COPY"
-                    className="flex items-center gap-1 text-white/60 hover:text-white"
+                    className="flex items-center gap-1 rounded border border-white/20 px-2 py-0.5 text-white/80 hover:bg-white/10"
                   >
-                    {copiedDiff ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
+                    {copiedDiff ? <Check className="h-3 w-3 text-[#B8F255]" /> : <Copy className="h-3 w-3" />}
                     <span>{copiedDiff ? 'COPIED' : 'COPY'}</span>
                   </button>
                 </div>
-
-                <div className="text-red-400 font-mono text-[11px] leading-relaxed">
-                  - if (state == lexer_state::error) throw parse_error::create(101);
-                </div>
-                <div className="text-emerald-400 font-mono text-[11px] leading-relaxed">
-                  + if (JSON_UNLIKELY(state == lexer_state::error)) &#123;
-                </div>
-                <div className="text-emerald-400 font-mono text-[11px] leading-relaxed pl-4">
-                  + return handle_lexer_recovery(pos, last_valid_token);
-                </div>
-                <div className="text-emerald-400 font-mono text-[11px] leading-relaxed">
-                  + &#125;
-                </div>
+                <pre className="text-[#B8F255] text-[11px] leading-relaxed whitespace-pre-wrap">
+                  {ossItems.nlohmann.codeSnippet}
+                </pre>
               </div>
             </div>
 
-            {/* Bottom metadata & Link */}
-            <div className="flex items-center justify-between border-t border-white/10 pt-4 text-xs font-mono">
-              <span className="text-white/60">PR # Verified on GitHub</span>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-dashed border-[#D7D0C1] pt-4 text-xs font-mono">
+              <a
+                href="https://github.com/nlohmann/json/issues/5780"
+                target="_blank"
+                rel="noreferrer"
+                className="font-bold text-[#2E5BFF] hover:underline"
+              >
+                github.com/nlohmann/json/issues/5780 ↗
+              </a>
               <button
                 onClick={() => onInspectItem(ossItems.nlohmann)}
-                data-cursor="DIFF"
-                className="group flex items-center gap-1.5 text-cyan-400 hover:text-cyan-300 font-bold uppercase transition-colors"
+                data-cursor="INSPECT"
+                className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#1A1917] bg-[#2E5BFF] px-3.5 py-2 font-bold text-white shadow-[2px_2px_0px_#1A1917]"
               >
-                <span>Inspect Upstream Repo</span>
-                <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <span>Details</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
               </button>
             </div>
-          </div>
+          </motion.div>
 
-          {/* Card 2: SOUP */}
-          <div className="border border-white/15 bg-[#141414] p-6 sm:p-8 flex flex-col justify-between hover:border-white/30 transition-colors">
+          {/* Card 2: MakazhanAlpamys/Soup #1604 */}
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.5, delay: 0.08 }}
+            className="rounded-[24px] border-[2.5px] border-[#1A1917] bg-white p-6 sm:p-8 shadow-[5px_5px_0px_#1A1917] flex flex-col justify-between"
+          >
             <div>
-              {/* Header Badges */}
               <div className="flex items-center justify-between text-xs font-mono mb-4">
-                <div className="flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-cyan-400 inline-block" />
-                  <span className="font-bold text-white uppercase tracking-wider text-[11px]">
-                    CORE IMPROVEMENTS
-                  </span>
-                </div>
-                <span className="text-white/40 uppercase font-mono text-[11px]">C++ NETWORKING / UTILS</span>
+                <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#1A1917] bg-[#BDE0FE] px-3 py-0.5 font-bold text-[#1A1917] text-[11px]">
+                  <GitPullRequest className="h-3.5 w-3.5" />
+                  MERGED PR #1604
+                </span>
+                <span className="rounded-lg border border-[#1A1917] bg-[#F3EFE4] px-2.5 py-0.5 font-bold text-[11px]">
+                  PYTHON / CLI
+                </span>
               </div>
 
-              {/* Title & Stars */}
               <div className="flex items-baseline justify-between mb-3">
-                <h3 className="font-display text-2xl sm:text-3xl font-black tracking-tight text-white">
-                  SOUP
+                <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#1A1917]">
+                  MakazhanAlpamys/Soup
                 </h3>
-                <span className="font-mono text-xs text-white/50">Systems Framework</span>
+                <span className="font-mono text-xs rounded-full border border-[#1A1917] bg-[#FFE066] px-2.5 py-0.5 font-bold">
+                  Issue #1598
+                </span>
               </div>
 
-              <p className="font-sans text-xs sm:text-sm text-white/70 leading-relaxed mb-6">
-                Active engineering contributions on Soup, a lightweight standalone C++ library
-                providing networking, crypto, hardware telemetry, and string algorithms with zero
-                external dependencies. Addressed build discrepancies and modular headers.
+              <p className="font-sans text-sm text-[#5C5852] leading-relaxed mb-6">
+                {ossItems.soup.description}
               </p>
 
-              {/* Two Specification Panels */}
-              <div className="grid grid-cols-2 gap-4 mb-6 font-mono text-xs">
-                <div className="border border-white/10 bg-[#0B0D11] p-4">
-                  <span className="text-[10px] text-white/40 uppercase block mb-1">AREA:</span>
-                  <span className="font-bold text-white text-xs block leading-snug">
-                    Socket Abstraction
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6 font-mono text-xs">
+                <div className="rounded-2xl border-2 border-[#1A1917] bg-[#FFFBF2] p-4 shadow-[2px_2px_0px_#1A1917]">
+                  <span className="text-[10px] text-[#5C5852] uppercase block mb-1">MODULE:</span>
+                  <span className="font-bold text-[#1A1917] text-sm block leading-snug">
+                    commands/data.py
                   </span>
-                  <span className="text-[10px] text-cyan-400 block mt-1">Non-blocking POSIX</span>
+                  <span className="text-[11px] text-[#2E5BFF] font-bold block mt-1">
+                    --image-dir support
+                  </span>
                 </div>
 
-                <div className="border border-white/10 bg-[#0B0D11] p-4">
-                  <span className="text-[10px] text-white/40 uppercase block mb-1">IMPACT:</span>
-                  <span className="font-bold text-white text-xs block leading-snug">
-                    Deterministic Memory
+                <div className="rounded-2xl border-2 border-[#1A1917] bg-[#FFFBF2] p-4 shadow-[2px_2px_0px_#1A1917]">
+                  <span className="text-[10px] text-[#5C5852] uppercase block mb-1">COMMIT:</span>
+                  <span className="font-bold text-[#1A1917] text-sm block leading-snug">
+                    b4b10848
                   </span>
-                  <span className="text-[10px] text-emerald-400 block mt-1">Zero heap fragmentation</span>
+                  <span className="text-[11px] text-emerald-700 font-bold block mt-1">
+                    Merged upstream
+                  </span>
                 </div>
               </div>
             </div>
 
-            {/* Bottom metadata & Link */}
-            <div className="flex items-center justify-between border-t border-white/10 pt-4 text-xs font-mono">
-              <span className="text-white/60">C++20 Compliance</span>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-dashed border-[#D7D0C1] pt-4 text-xs font-mono">
+              <a
+                href="https://github.com/MakazhanAlpamys/Soup/issues/1598"
+                target="_blank"
+                rel="noreferrer"
+                className="font-bold text-[#2E5BFF] hover:underline"
+              >
+                github.com/MakazhanAlpamys/Soup/issues/1598 ↗
+              </a>
               <button
                 onClick={() => onInspectItem(ossItems.soup)}
-                data-cursor="TREE"
-                className="group flex items-center gap-1.5 text-cyan-400 hover:text-cyan-300 font-bold uppercase transition-colors"
+                data-cursor="INSPECT"
+                className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#1A1917] bg-[#1A1917] px-3.5 py-2 font-bold text-white shadow-[2px_2px_0px_#2E5BFF]"
               >
-                <span>Inspect Source Tree</span>
-                <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <span>Details</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
               </button>
             </div>
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>

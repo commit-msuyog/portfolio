@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Terminal as TerminalIcon, X, Send, Sparkles, CornerDownLeft } from 'lucide-react';
+import { Terminal as TerminalIcon, X, Sparkles, CornerDownLeft } from 'lucide-react';
 import { TerminalMessage } from '../types';
 
 interface TerminalModalProps {
@@ -13,7 +13,7 @@ export default function TerminalModal({ isOpen, onClose }: TerminalModalProps) {
       id: '1',
       type: 'system',
       content:
-        'SUYOG VERMA // PORTFOLIO INTELLIGENCE ENGINE v2.5\nDeterministic AI Agent initialized. Connected to portfolio vector knowledge base.\nType any question or use predefined commands: `projects`, `c++`, `prehier`, `vision`, `contact`, `help`.',
+        'SUYOG VERMA // PORTFOLIO INTELLIGENCE ENGINE\nConnected to portfolio knowledge base. Ask anything or try commands: `projects`, `c++`, `prehier`, `vision`, `contact`, `help`.',
       timestamp: new Date().toLocaleTimeString(),
     },
   ]);
@@ -24,9 +24,17 @@ export default function TerminalModal({ isOpen, onClose }: TerminalModalProps) {
 
   useEffect(() => {
     if (isOpen) {
-      setTimeout(() => inputRef.current?.focus(), 100);
+      setTimeout(() => inputRef.current?.focus(), 80);
     }
   }, [isOpen]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isOpen) onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -47,7 +55,6 @@ export default function TerminalModal({ isOpen, onClose }: TerminalModalProps) {
     setMessages((prev) => [...prev, userMsg]);
     setInput('');
 
-    // Handle local CLI commands
     const lower = trimmed.toLowerCase();
     if (lower === 'clear') {
       setMessages([]);
@@ -74,7 +81,6 @@ Or simply type any natural language question!`,
       return;
     }
 
-    // Call /api/ask-ai
     setIsLoading(true);
     try {
       const res = await fetch('/api/ask-ai', {
@@ -94,14 +100,14 @@ Or simply type any natural language question!`,
           timestamp: new Date().toLocaleTimeString(),
         },
       ]);
-    } catch (err) {
+    } catch {
       setMessages((prev) => [
         ...prev,
         {
           id: (Date.now() + 1).toString(),
           type: 'assistant',
           content:
-            'Suyog Verma is a B.Tech CSE (AI/ML) engineer specializing in deterministic AI architectures and C++ systems. Direct contact: suyogverma.dev@gmail.com.',
+            'Suyog Verma is a B.Tech CSE (AI/ML) engineer specializing in deterministic AI architectures and C++ systems. Direct contact: suyogverma0057@gmail.com.',
           timestamp: new Date().toLocaleTimeString(),
         },
       ]);
@@ -114,81 +120,92 @@ Or simply type any natural language question!`,
     'Explain C++ contributions',
     'How does PREHIER work?',
     'What is your design philosophy?',
-    'Available for Summer 2025?',
+    'Available for internships?',
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3 sm:p-6 backdrop-blur-sm animate-in fade-in duration-200">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#1A1917]/60 p-3 sm:p-6 backdrop-blur-sm"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Talk to Suyog's Portfolio AI"
+    >
       <div
-        className="w-full max-w-3xl border border-[#2563EB]/40 bg-[#0B0D11] text-white shadow-2xl flex flex-col h-[82vh] max-h-[720px] font-mono"
+        className="w-full max-w-3xl rounded-[26px] border-[3px] border-[#1A1917] bg-[#FFFBF2] text-[#1A1917] shadow-[8px_8px_0px_#1A1917] flex flex-col h-[84vh] max-h-[740px] overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Terminal Header */}
-        <div className="flex items-center justify-between border-b border-white/10 bg-[#12151B] px-4 py-2.5 text-xs select-none">
-          <div className="flex items-center gap-2">
-            <span className="h-3 w-3 rounded-full bg-red-500/80 inline-block" />
-            <span className="h-3 w-3 rounded-full bg-amber-500/80 inline-block" />
-            <span className="h-3 w-3 rounded-full bg-emerald-500/80 inline-block" />
-            <span className="ml-2 font-bold text-white/90 flex items-center gap-1.5 text-[11px]">
-              <TerminalIcon className="h-3.5 w-3.5 text-[#2563EB]" />
-              suyog-verma@portfolio-engine: ~/interactive
+        {/* Header */}
+        <div className="flex items-center justify-between border-b-2 border-[#1A1917] bg-[#FFE066] px-4 sm:px-5 py-3 select-none">
+          <div className="flex items-center gap-2.5">
+            <span className="h-3 w-3 rounded-full border border-[#1A1917] bg-[#FF5C35] inline-block" />
+            <span className="h-3 w-3 rounded-full border border-[#1A1917] bg-[#B8F255] inline-block" />
+            <span className="h-3 w-3 rounded-full border border-[#1A1917] bg-[#2E5BFF] inline-block" />
+            <span className="ml-1 font-display text-sm font-bold flex items-center gap-1.5">
+              <TerminalIcon className="h-4 w-4 text-[#2E5BFF]" />
+              Ask Suyog&apos;s AI Lab
             </span>
           </div>
 
           <button
             onClick={onClose}
             data-cursor="CLOSE"
-            className="text-white/50 hover:text-white p-1 transition-colors"
+            aria-label="Close AI chat"
+            className="inline-flex items-center gap-1 rounded-xl border-2 border-[#1A1917] bg-white px-2.5 py-1 font-mono text-xs font-bold hover:bg-[#FF5C35] hover:text-white transition-colors"
           >
-            <X className="h-4 w-4" />
+            <X className="h-3.5 w-3.5" />
+            <span>ESC</span>
           </button>
         </div>
 
-        {/* Quick prompt suggestions chips */}
-        <div className="flex items-center gap-2 overflow-x-auto border-b border-white/10 bg-[#0E1015] px-4 py-2 text-[10px] select-none">
-          <span className="text-white/40 uppercase whitespace-nowrap">TRY:</span>
+        {/* Quick prompt chips */}
+        <div className="flex items-center gap-2 overflow-x-auto border-b-2 border-dashed border-[#D7D0C1] bg-white px-4 py-2.5 text-xs select-none">
+          <span className="font-mono text-[10px] font-bold text-[#5C5852] uppercase whitespace-nowrap">
+            TRY:
+          </span>
           {samplePrompts.map((p) => (
             <button
               key={p}
               onClick={() => handleCommand(p)}
               data-cursor="RUN"
-              className="whitespace-nowrap border border-white/15 bg-white/5 px-2 py-0.5 text-white/80 hover:border-[#2563EB] hover:text-white hover:bg-[#2563EB]/20 transition-all"
+              className="whitespace-nowrap rounded-full border border-[#1A1917] bg-[#FFF8D6] px-3 py-1 font-mono text-[11px] font-semibold text-[#1A1917] hover:bg-[#B8F255] transition-colors"
             >
               {p}
             </button>
           ))}
         </div>
 
-        {/* Terminal Output Stream */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 text-xs sm:text-[13px] leading-relaxed scanlines">
+        {/* Chat / Terminal Stream */}
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 font-mono text-xs sm:text-[13px] leading-relaxed">
           {messages.map((m) => (
-            <div key={m.id} className="space-y-1">
+            <div key={m.id}>
               {m.type === 'system' && (
-                <div className="text-white/50 text-[11px] whitespace-pre-wrap border-l-2 border-[#2563EB] pl-3 py-1">
+                <div className="rounded-2xl border-2 border-[#1A1917] bg-[#D8C7FF]/55 p-3.5 text-xs text-[#1A1917] whitespace-pre-wrap">
                   {m.content}
                 </div>
               )}
               {m.type === 'user' && (
-                <div className="flex items-start gap-2 text-cyan-300 font-bold">
-                  <span className="text-[#2563EB]">&gt;</span>
-                  <span>{m.content}</span>
-                  <span className="text-[10px] text-white/30 ml-auto font-normal">
-                    {m.timestamp}
-                  </span>
+                <div className="flex justify-end">
+                  <div className="max-w-[85%] rounded-2xl border-2 border-[#1A1917] bg-[#2E5BFF] px-4 py-2.5 text-white shadow-[3px_3px_0px_#1A1917]">
+                    <div className="font-sans font-semibold">{m.content}</div>
+                    <div className="text-[10px] text-white/70 mt-1 text-right">{m.timestamp}</div>
+                  </div>
                 </div>
               )}
               {m.type === 'assistant' && (
-                <div className="text-white/90 whitespace-pre-wrap pl-4 bg-white/5 p-3 border-l-2 border-emerald-500/70">
-                  {m.content}
+                <div className="flex justify-start">
+                  <div className="max-w-[90%] rounded-2xl border-2 border-[#1A1917] bg-white p-4 text-[#1A1917] shadow-[3px_3px_0px_#1A1917] whitespace-pre-wrap font-sans text-sm leading-relaxed">
+                    {m.content}
+                  </div>
                 </div>
               )}
             </div>
           ))}
 
           {isLoading && (
-            <div className="flex items-center gap-2 text-amber-400 pl-4 py-2 text-xs">
+            <div className="inline-flex items-center gap-2 rounded-full border-2 border-[#1A1917] bg-[#FFE066] px-3.5 py-1.5 text-xs font-bold">
               <Sparkles className="h-3.5 w-3.5 animate-spin" />
-              <span>Synthesizing response through Suyog's portfolio inference engine...</span>
+              <span>Thinking through Suyog&apos;s portfolio knowledge base...</span>
             </div>
           )}
 
@@ -201,23 +218,24 @@ Or simply type any natural language question!`,
             e.preventDefault();
             handleCommand(input);
           }}
-          className="border-t border-white/10 bg-[#12151B] p-3 flex items-center gap-2"
+          className="border-t-2 border-[#1A1917] bg-white p-3 sm:p-4 flex items-center gap-2.5"
         >
-          <span className="text-emerald-400 font-bold text-sm select-none">&gt;</span>
           <input
             ref={inputRef}
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask about systems work, C++ PRs, ML architectures, or type 'help'..."
-            className="flex-1 bg-transparent text-xs sm:text-sm text-white placeholder:text-white/30 focus:outline-none font-mono"
+            placeholder="Ask about systems work, C++ PRs, PreHier, or type 'help'..."
+            className="flex-1 rounded-xl border-2 border-[#1A1917] bg-[#FFFBF2] px-3.5 py-2.5 text-xs sm:text-sm text-[#1A1917] placeholder:text-[#5C5852] focus:outline-none focus:ring-2 focus:ring-[#2E5BFF] font-mono"
           />
           <button
             type="submit"
             disabled={!input.trim() || isLoading}
             data-cursor="SUBMIT"
-            className="bg-[#2563EB] text-white p-2 hover:bg-blue-600 disabled:opacity-40 transition-colors"
+            aria-label="Send message"
+            className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#1A1917] bg-[#FF5C35] px-4 py-2.5 font-display text-sm font-bold text-white shadow-[3px_3px_0px_#1A1917] hover:bg-[#2E5BFF] disabled:opacity-40 transition-colors"
           >
+            <span>Send</span>
             <CornerDownLeft className="h-4 w-4" />
           </button>
         </form>
