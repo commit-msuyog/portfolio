@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowUpRight, GitPullRequest, Layers, Terminal } from 'lucide-react';
+import { ArrowUpRight, Download, GitPullRequest, Layers, Terminal } from 'lucide-react';
 import { motion } from 'motion/react';
 
 interface HeroProps {
@@ -67,6 +67,16 @@ export default function Hero({ onOpenTerminal }: HeroProps) {
                 <Terminal className="h-4 w-4 text-[#2E5BFF]" />
                 <span>Talk to My AI</span>
               </button>
+
+              <a
+                href="/Suyog_Verma_Resume.pdf"
+                download="Suyog_Verma_Resume.pdf"
+                data-cursor="RESUME"
+                className="group inline-flex items-center gap-2 rounded-2xl border-2 border-[#1A1917] bg-[#B8F255] px-6 py-3 font-display text-base font-bold text-[#1A1917] shadow-[4px_4px_0px_#1A1917] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#1A1917] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0px_#1A1917]"
+              >
+                <Download className="h-4 w-4 transition-transform group-hover:translate-y-0.5" />
+                <span>Download Resume</span>
+              </a>
             </div>
           </motion.div>
 

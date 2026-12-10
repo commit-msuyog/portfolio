@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowUpRight, Sparkles } from 'lucide-react';
+import { ArrowUpRight, Download, Sparkles } from 'lucide-react';
 
 interface HeaderProps {
   onOpenTerminal: () => void;
@@ -61,16 +61,30 @@ export default function Header({ onOpenTerminal, onOpenArchive }: HeaderProps) {
             </button>
           </nav>
 
-          {/* Ask My AI CTA */}
-          <button
-            onClick={onOpenTerminal}
-            data-cursor="ASK AI"
-            className="group inline-flex items-center gap-2 rounded-full border-2 border-[#1A1917] bg-[#FF5C35] px-4 py-1.5 font-display text-xs sm:text-sm font-bold text-white shadow-[3px_3px_0px_#1A1917] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_#1A1917] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0px_#1A1917]"
-          >
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>Ask My AI</span>
-            <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </button>
+          <div className="flex items-center gap-2 sm:gap-3">
+            {/* Download Resume */}
+            <a
+              href="/Suyog_Verma_Resume.pdf"
+              download="Suyog_Verma_Resume.pdf"
+              data-cursor="RESUME"
+              aria-label="Download resume"
+              className="group inline-flex items-center gap-2 rounded-full border-2 border-[#1A1917] bg-white px-3 sm:px-4 py-1.5 font-display text-xs sm:text-sm font-bold text-[#1A1917] shadow-[3px_3px_0px_#1A1917] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#B8F255] hover:shadow-[5px_5px_0px_#1A1917] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0px_#1A1917]"
+            >
+              <Download className="h-3.5 w-3.5 transition-transform group-hover:translate-y-0.5" />
+              <span className="hidden sm:inline">Resume</span>
+            </a>
+
+            {/* Ask My AI CTA */}
+            <button
+              onClick={onOpenTerminal}
+              data-cursor="ASK AI"
+              className="group inline-flex items-center gap-2 rounded-full border-2 border-[#1A1917] bg-[#FF5C35] px-4 py-1.5 font-display text-xs sm:text-sm font-bold text-white shadow-[3px_3px_0px_#1A1917] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_#1A1917] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0px_#1A1917]"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>Ask My AI</span>
+              <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </button>
+          </div>
         </div>
       </header>
 
